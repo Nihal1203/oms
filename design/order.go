@@ -28,11 +28,15 @@ var _ = Service("order", func() {
 
 var OrderData = Type("OrderData", func() {
 	Description("This is an order create payload")
-	Field(1, "quantity", Int64)
+	Field(1, "quantity", Int64, func() {
+		Minimum(1)
+	})
 	Field(2, "size", String, func() {
 		Enum("S", "M", "L")
 	})
 	Required("quantity", "size")
 })
 
-var CreateOrderPayload = MapOf(Int32, OrderData)
+var CreateOrderPayload = MapOf(Int32, OrderData, func() {
+	MinLength(1)
+})
