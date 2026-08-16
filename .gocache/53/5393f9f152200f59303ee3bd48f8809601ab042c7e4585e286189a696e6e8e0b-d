@@ -1,0 +1,17 @@
+./doc.go
+./file.go
+./funcs.go
+./go_transform.go
+./goify.go
+./header.go
+./import.go
+./import_cleanup.go
+./plugin.go
+./scope.go
+./string_cache.go
+./templates.go
+./testing.go
+./transformer.go
+./types.go
+./validation.go
+./walk.go

@@ -1,0 +1,34 @@
+CREATE TABLE users (
+  id   BIGSERIAL PRIMARY KEY,
+  firstName VARCHAR(250),
+  lastName VARCHAR(250),
+  email VARCHAR(250),
+  password VARCHAR(250));
+
+
+
+CREATE TABLE orders(
+  id   BIGSERIAL PRIMARY KEY,
+  userid BIGINT NOT NULL,
+  orderdetails JSONB,
+  status VARCHAR(50) NOT NULL,
+
+  CONSTRAINT fk_order_user
+  FOREIGN KEY (userid)
+  REFERENCES users(id));
+
+
+CREATE TABLE address (
+    id BIGSERIAL PRIMARY KEY,
+    line1 VARCHAR(250) NOT NULL,
+    line2 VARCHAR(250),
+    city VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    zipcode VARCHAR(20) NOT NULL,
+    userid BIGINT NOT NULL,
+
+    CONSTRAINT fk_address_user
+    FOREIGN KEY (userid)
+    REFERENCES users(id)
+);  
+        

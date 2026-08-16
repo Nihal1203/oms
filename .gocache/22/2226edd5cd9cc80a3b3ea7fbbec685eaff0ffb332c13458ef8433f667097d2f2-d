@@ -1,0 +1,7 @@
+./doc.go
+./docs.go
+./extensions.go
+./json_schema.go
+./marshal.go
+./merge.go
+./tags.go

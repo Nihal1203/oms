@@ -1,0 +1,18 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "../internal/user/sqlc/query.sql"
+    schema: "schema.sql"
+    gen:
+      go:
+        package: "usersqlc"
+        out: "../internal/user/sqlc"
+        sql_package: "pgx/v5"
+  - engine: "postgresql"
+    queries: "../internal/order/sqlc/query.sql"
+    schema: "schema.sql"
+    gen:
+      go: 
+        package: "ordersqlc"
+        out: "../internal/order/sqlc"
+        sql_package: "pgx/v5"

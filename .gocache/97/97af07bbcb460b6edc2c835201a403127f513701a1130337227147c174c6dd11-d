@@ -1,0 +1,7 @@
+./docs.go
+./example.go
+./generate.go
+./generators.go
+./openapi.go
+./service.go
+./transport.go

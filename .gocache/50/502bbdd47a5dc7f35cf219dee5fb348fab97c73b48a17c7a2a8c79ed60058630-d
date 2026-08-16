@@ -1,0 +1,12 @@
+./client.go
+./convert.go
+./docs.go
+./endpoint.go
+./example_interceptors.go
+./example_svc.go
+./interceptors.go
+./service.go
+./service_data.go
+./templates.go
+./testing.go
+./views.go

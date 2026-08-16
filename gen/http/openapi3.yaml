@@ -1,0 +1,269 @@
+openapi: 3.0.3
+info:
+    title: Goa API
+    version: 0.0.1
+servers:
+    - url: http://localhost:80
+      description: Default server for billing
+paths:
+    /v1/order/placeorder:
+        post:
+            tags:
+                - order
+            summary: placeOrder order
+            operationId: order#placeOrder
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            example:
+                                572086661:
+                                    quantity: 2109880770705258617
+                                    size: L
+                                1439884492:
+                                    quantity: 2109880770705258617
+                                    size: L
+                            additionalProperties:
+                                $ref: '#/components/schemas/OrderData'
+                        example:
+                            1324466797:
+                                quantity: 2109880770705258617
+                                size: L
+                            1598628193:
+                                quantity: 2109880770705258617
+                                size: L
+                            1864462369:
+                                quantity: 2109880770705258617
+                                size: L
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                type: string
+                                example: Sint aut exercitationem vitae.
+                            example: Et dolores et aut aut.
+    /v1/users/editprofile:
+        post:
+            tags:
+                - user
+            summary: editProfile user
+            operationId: user#editProfile
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserProfilePayload'
+                        example:
+                            city: pko
+                            line1: o89
+                            line2: wgh
+                            state: eps
+                            zipcode: bih
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserProfileResponse'
+                            example:
+                                message: Laborum iste dolores quibusdam explicabo.
+                                status: FAIL
+    /v1/users/login:
+        post:
+            tags:
+                - user
+            summary: login user
+            operationId: user#login
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserLoginPayload'
+                        example:
+                            email: enola@emardnienow.org
+                            password: Quas voluptatibus illo assumenda quasi.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserLoginResponse'
+                            example:
+                                session: Ab ducimus fugit et voluptate.
+    /v1/users/register:
+        post:
+            tags:
+                - user
+            summary: signup user
+            operationId: user#signup
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserRegisterPayload'
+                        example:
+                            email: stan@stracke.info
+                            firstName: Possimus quasi reiciendis dignissimos officia vero est.
+                            lastName: Impedit unde commodi facilis dolores.
+                            password: Ea et.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UserRegisterResponse'
+                            example:
+                                email: ernest@sauer.biz
+                                status: Placeat deleniti aut deleniti.
+components:
+    schemas:
+        OrderData:
+            type: object
+            properties:
+                quantity:
+                    type: integer
+                    example: 8751448274652829117
+                    format: int64
+                size:
+                    type: string
+                    example: L
+                    enum:
+                        - S
+                        - M
+                        - L
+            description: This is an order create payload
+            example:
+                quantity: 636200328885293580
+                size: M
+            required:
+                - quantity
+                - size
+        UserLoginPayload:
+            type: object
+            properties:
+                email:
+                    type: string
+                    example: alvera.hayes@quitzonhoppe.name
+                    format: email
+                password:
+                    type: string
+                    example: Hic doloremque optio sint facilis quam distinctio.
+            example:
+                email: levi@leschbruen.biz
+                password: Quasi adipisci ut facere ut similique.
+            required:
+                - email
+                - password
+        UserLoginResponse:
+            type: object
+            properties:
+                session:
+                    type: string
+                    example: Architecto consequatur labore hic molestiae.
+            example:
+                session: Veritatis beatae enim aut deserunt ipsum.
+        UserProfilePayload:
+            type: object
+            properties:
+                city:
+                    type: string
+                    example: vy7
+                    maxLength: 50
+                line1:
+                    type: string
+                    example: k0r
+                    maxLength: 250
+                line2:
+                    type: string
+                    example: 4lj
+                    maxLength: 250
+                state:
+                    type: string
+                    example: c2w
+                    maxLength: 50
+                zipcode:
+                    type: string
+                    example: 8yw
+                    maxLength: 50
+            example:
+                city: 3n3
+                line1: 93g
+                line2: bpg
+                state: 3hi
+                zipcode: pdk
+            required:
+                - line1
+                - city
+                - state
+                - zipcode
+        UserProfileResponse:
+            type: object
+            properties:
+                message:
+                    type: string
+                    example: Cum cumque ut.
+                status:
+                    type: string
+                    example: FAIL
+                    enum:
+                        - SUCCESS
+                        - FAIL
+            example:
+                message: Minus dolor est doloremque et odio.
+                status: SUCCESS
+            required:
+                - status
+        UserRegisterPayload:
+            type: object
+            properties:
+                email:
+                    type: string
+                    example: romaine@emmerichhermiston.net
+                    format: email
+                firstName:
+                    type: string
+                    example: Labore debitis repudiandae ea.
+                lastName:
+                    type: string
+                    example: Deleniti molestiae iure officiis odio ad repellat.
+                password:
+                    type: string
+                    example: Id rerum deserunt placeat unde.
+            description: This is a user creation payload
+            example:
+                email: sim.kohler@hamill.name
+                firstName: Assumenda dicta.
+                lastName: Sit odio qui enim enim.
+                password: Est sunt molestiae eum rerum.
+            required:
+                - firstName
+                - email
+                - password
+        UserRegisterResponse:
+            type: object
+            properties:
+                email:
+                    type: string
+                    example: amya_harvey@baumbachfadel.com
+                    format: email
+                status:
+                    type: string
+                    example: Id in quasi magni ea excepturi.
+            example:
+                email: jedediah.nicolas@botsfordmayer.name
+                status: Minima alias sit repellendus.
+tags:
+    - name: order
+      description: This is an order service
+    - name: user
+      description: This is a user service.This server contains all user related functionalities.
