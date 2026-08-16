@@ -4,12 +4,17 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/Nihal1203/oms/internal/authenticate"
+	orderdomain "github.com/Nihal1203/oms/internal/order"
+	goaordertransport "github.com/Nihal1203/oms/internal/transport/goa/order"
 	users "github.com/Nihal1203/oms/internal/transport/goa/user"
 	"github.com/Nihal1203/oms/internal/user"
 	usersqlc "github.com/Nihal1203/oms/internal/user/sqlc"
 	goahttp "goa.design/goa/v3/http"
 
+	goaorderhttp "github.com/Nihal1203/oms/gen/http/order/server"
 	guserhttp "github.com/Nihal1203/oms/gen/http/user/server"
+	goaorderservice "github.com/Nihal1203/oms/gen/order"
 	guserservice "github.com/Nihal1203/oms/gen/user"
 )
 
@@ -37,6 +42,13 @@ func Run(ctx context.Context) error {
 	userEndpoint := guserservice.NewEndpoints(users.New(userService))
 	userHandler := guserhttp.New(userEndpoint, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil)
 	guserhttp.Mount(mux, userHandler)
+
+	authenticator := authenticate.NewAuthenticator(redisconn)
+	orderService := orderdomain.NewOrderService()
+	orderEndpoint := goaorderservice.NewEndpoints(goaordertransport.New(orderService))
+	orderHandler := goaorderhttp.New(orderEndpoint, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil)
+	orderHandler.Use(authenticator.Middleware)
+	goaorderhttp.Mount(mux, orderHandler)
 
 	return http.ListenAndServe(":3000", corsMiddleware(mux))
 

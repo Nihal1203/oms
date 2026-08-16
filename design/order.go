@@ -4,8 +4,8 @@ import (
 	. "goa.design/goa/v3/dsl"
 )
 
-var SessionAuth = JWTSecurity("session", func() {
-	Description("Session ID passed as Bearer token")
+var SessionAuth = APIKeySecurity("session", func() {
+	Description("Opaque session token passed as a Bearer token and validated in Redis")
 })
 
 var _ = Service("order", func() {
