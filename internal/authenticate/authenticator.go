@@ -2,6 +2,7 @@ package authenticate
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -29,7 +30,7 @@ func (a *Authenticator) CheckIsValidUser(ctx context.Context, token string) (con
 		return nil, ErrUnauthenticated
 	}
 
-	email, err := a.redisconn.Get(ctx, token).Result()
+	value, err := a.redisconn.Get(ctx, token).Result()
 	if err != nil {
 		if errors.Is(err, redis.Nil) {
 			return nil, ErrUnauthenticated
@@ -37,12 +38,21 @@ func (a *Authenticator) CheckIsValidUser(ctx context.Context, token string) (con
 		return nil, err
 	}
 
-	return context.WithValue(ctx, SessionKey, Session{Token: token, Email: email}), nil
+	var stored struct {
+		UserID int64  `json:"userID"`
+		Email  string `json:"email"`
+	}
+	if err := json.Unmarshal([]byte(value), &stored); err != nil || stored.UserID <= 0 || stored.Email == "" {
+		return nil, ErrUnauthenticated
+	}
+
+	return context.WithValue(ctx, SessionKey, Session{Token: token, UserID: stored.UserID, Email: stored.Email}), nil
 }
 
 type Session struct {
-	Token string
-	Email string
+	Token  string
+	UserID int64
+	Email  string
 }
 
 func SessionFromContext(ctx context.Context) (Session, bool) {
