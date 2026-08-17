@@ -13,5 +13,5 @@ type SqlcRepsitory interface {
 }
 
 type RedisRepository interface {
-	CreateToken(ctx context.Context, email string) (*string, error)
+	CreateToken(ctx context.Context, userID int64, email string) (*string, error)
 }

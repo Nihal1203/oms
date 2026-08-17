@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -19,14 +20,21 @@ func NewRedisService(redisconn *redis.Client) RedisRepository {
 	}
 }
 
-func (r *RedisService) CreateToken(ctx context.Context, email string) (*string, error) {
+func (r *RedisService) CreateToken(ctx context.Context, userID int64, email string) (*string, error) {
 	l, _ := zap.NewProduction()
 
 	// Generate random UUID
 	token := uuid.New().String()
 
-	// Store UUID as key and email as value
-	if err := r.redisconn.Set(ctx, token, email, 1*time.Hour).Err(); err != nil {
+	session, err := json.Marshal(struct {
+		UserID int64  `json:"userID"`
+		Email  string `json:"email"`
+	}{UserID: userID, Email: email})
+	if err != nil {
+		return nil, err
+	}
+
+	if err := r.redisconn.Set(ctx, token, session, 1*time.Hour).Err(); err != nil {
 		l.Error("Error while setting key in redis")
 		return nil, err
 	}

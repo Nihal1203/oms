@@ -64,7 +64,7 @@ func (u *UserService) Login(ctx context.Context, user User) (*string, error) {
 		return nil, err
 	}
 
-	session, err := u.r.CreateToken(ctx, user.Email)
+	session, err := u.r.CreateToken(ctx, dbuser.ID, dbuser.Email)
 	if err != nil {
 		return nil, err
 	}

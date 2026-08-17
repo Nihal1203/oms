@@ -38,6 +38,7 @@ func (u *UserSqlcService) FindByEmail(ctx context.Context, email string) (*User,
 	}
 
 	return &User{
+		ID:        row.ID,
 		FirstName: row.Firstname.String,
 		LastName:  &row.Lastname.String,
 		Password:  row.Password.String,

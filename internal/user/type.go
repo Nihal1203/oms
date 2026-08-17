@@ -11,6 +11,7 @@ var (
 
 type (
 	User struct {
+		ID        int64   `json:"id,omitempty"`
 		FirstName string  `json:"firstName,omitempty"`
 		LastName  *string `json:"lastName,omitempty"`
 		Password  string  `json:"password,omitempty"`
