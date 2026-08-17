@@ -8,6 +8,30 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Address struct {
+	ID      int64
+	Line1   string
+	Line2   pgtype.Text
+	City    string
+	State   string
+	Zipcode string
+	Userid  int64
+}
+
+type Item struct {
+	ID    int64
+	Name  string
+	Price int64
+}
+
+type Order struct {
+	ID           int64
+	Userid       int64
+	Orderdetails []byte
+	Status       string
+	Amount       int64
+}
+
 type User struct {
 	ID        int64
 	Firstname pgtype.Text
