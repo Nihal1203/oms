@@ -24,7 +24,7 @@ func BuildSignupPayload(userSignupBody string) (*user.UserRegisterPayload, error
 	{
 		err = json.Unmarshal([]byte(userSignupBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"email\": \"stan@stracke.info\",\n      \"firstName\": \"Possimus quasi reiciendis dignissimos officia vero est.\",\n      \"lastName\": \"Impedit unde commodi facilis dolores.\",\n      \"password\": \"Ea et.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"email\": \"rhiannon@pagac.info\",\n      \"firstName\": \"Ad eos.\",\n      \"lastName\": \"Tempora ex qui et.\",\n      \"password\": \"Qui amet enim sed deleniti.\"\n   }'")
 		}
 		err = goa.MergeErrors(err, goa.ValidateFormat("body.email", body.Email, goa.FormatEmail))
 		if err != nil {
@@ -49,7 +49,7 @@ func BuildLoginPayload(userLoginBody string) (*user.UserLoginPayload, error) {
 	{
 		err = json.Unmarshal([]byte(userLoginBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"email\": \"enola@emardnienow.org\",\n      \"password\": \"Quas voluptatibus illo assumenda quasi.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"email\": \"dahlia@deckow.biz\",\n      \"password\": \"Autem qui soluta.\"\n   }'")
 		}
 		err = goa.MergeErrors(err, goa.ValidateFormat("body.email", body.Email, goa.FormatEmail))
 		if err != nil {
@@ -72,7 +72,7 @@ func BuildEditProfilePayload(userEditProfileBody string) (*user.UserProfilePaylo
 	{
 		err = json.Unmarshal([]byte(userEditProfileBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"city\": \"pko\",\n      \"line1\": \"o89\",\n      \"line2\": \"wgh\",\n      \"state\": \"eps\",\n      \"zipcode\": \"bih\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"city\": \"908\",\n      \"line1\": \"4lm\",\n      \"line2\": \"8wx\",\n      \"state\": \"zbm\",\n      \"zipcode\": \"2hq\"\n   }'")
 		}
 		if utf8.RuneCountInString(body.Line1) > 250 {
 			err = goa.MergeErrors(err, goa.InvalidLengthError("body.line1", body.Line1, utf8.RuneCountInString(body.Line1), 250, false))

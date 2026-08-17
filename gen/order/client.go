@@ -26,7 +26,7 @@ func NewClient(placeOrder goa.Endpoint) *Client {
 }
 
 // PlaceOrder calls the "placeOrder" endpoint of the "order" service.
-func (c *Client) PlaceOrder(ctx context.Context, p map[int32]*OrderData) (res string, err error) {
+func (c *Client) PlaceOrder(ctx context.Context, p *CreateOrderPayload) (res string, err error) {
 	var ires any
 	ires, err = c.PlaceOrderEndpoint(ctx, p)
 	if err != nil {

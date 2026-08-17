@@ -32,11 +32,11 @@ func EncodePlaceOrderResponse(encoder func(context.Context, http.ResponseWriter)
 
 // DecodePlaceOrderRequest returns a decoder for requests sent to the order
 // placeOrder endpoint.
-func DecodePlaceOrderRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (map[int32]*order.OrderData, error) {
-	return func(r *http.Request) (map[int32]*order.OrderData, error) {
-		var payload map[int32]*order.OrderData
+func DecodePlaceOrderRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*order.CreateOrderPayload, error) {
+	return func(r *http.Request) (*order.CreateOrderPayload, error) {
+		var payload *order.CreateOrderPayload
 		var (
-			body map[int32]*OrderDataRequestBody
+			body PlaceOrderRequestBody
 			err  error
 		)
 		err = decoder(r).Decode(&body)
@@ -50,17 +50,11 @@ func DecodePlaceOrderRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 			}
 			return payload, goa.DecodePayloadError(err.Error())
 		}
-		for _, v := range body {
-			if v != nil {
-				if err2 := ValidateOrderDataRequestBody(v); err2 != nil {
-					err = goa.MergeErrors(err, err2)
-				}
-			}
-		}
+		err = ValidatePlaceOrderRequestBody(&body)
 		if err != nil {
 			return payload, err
 		}
-		payload = NewPlaceOrderMapInt32OrderData(body)
+		payload = NewPlaceOrderCreateOrderPayload(&body)
 
 		return payload, nil
 	}

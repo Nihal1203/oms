@@ -19,12 +19,13 @@ paths:
             summary: placeOrder order
             operationId: order#placeOrder
             parameters:
-                - name: map
+                - name: PlaceOrderRequestBody
                   in: body
                   required: true
                   schema:
-                    type: object
-                    additionalProperties: true
+                    $ref: '#/definitions/CreateOrderPayload'
+                    required:
+                        - items
             responses:
                 "200":
                     description: OK response.
@@ -104,20 +105,47 @@ paths:
             schemes:
                 - http
 definitions:
+    CreateOrderPayload:
+        title: CreateOrderPayload
+        type: object
+        properties:
+            items:
+                type: object
+                example:
+                    668117381:
+                        quantity: 6754162512780280509
+                        size: M
+                    901896233:
+                        quantity: 6754162512780280509
+                        size: M
+                    1917254518:
+                        quantity: 6754162512780280509
+                        size: M
+                additionalProperties: true
+        example:
+            items:
+                1077861251:
+                    quantity: 6754162512780280509
+                    size: M
+                1640484382:
+                    quantity: 6754162512780280509
+                    size: M
+        required:
+            - items
     UserLoginPayload:
         title: UserLoginPayload
         type: object
         properties:
             email:
                 type: string
-                example: michaela_leuschke@buckridge.org
+                example: lenore@dickinsonprohaska.com
                 format: email
             password:
                 type: string
-                example: Cupiditate dolores commodi deleniti.
+                example: Sint qui totam sunt molestias.
         example:
-            email: pattie.romaguera@thompsonlangworth.name
-            password: Rerum asperiores voluptatem sequi id.
+            email: willy@bartellwitting.org
+            password: Omnis minus temporibus.
         required:
             - email
             - password
@@ -127,39 +155,39 @@ definitions:
         properties:
             session:
                 type: string
-                example: Molestias omnis pariatur.
+                example: In assumenda tenetur distinctio.
         example:
-            session: Quo vero odio neque distinctio.
+            session: Exercitationem vel.
     UserProfilePayload:
         title: UserProfilePayload
         type: object
         properties:
             city:
                 type: string
-                example: 4mk
+                example: qmr
                 maxLength: 50
             line1:
                 type: string
-                example: ifx
+                example: nud
                 maxLength: 250
             line2:
                 type: string
-                example: s53
+                example: kpu
                 maxLength: 250
             state:
                 type: string
-                example: lnr
+                example: ncb
                 maxLength: 50
             zipcode:
                 type: string
-                example: 43f
+                example: 0nt
                 maxLength: 50
         example:
-            city: qot
-            line1: yy6
-            line2: 6to
-            state: 5f7
-            zipcode: 0a5
+            city: s53
+            line1: 05h
+            line2: ifx
+            state: 4mk
+            zipcode: lnr
         required:
             - line1
             - city
@@ -171,16 +199,16 @@ definitions:
         properties:
             message:
                 type: string
-                example: Cumque quo dolor omnis.
+                example: Blanditiis ut maxime.
             status:
                 type: string
-                example: SUCCESS
+                example: FAIL
                 enum:
                     - SUCCESS
                     - FAIL
         example:
-            message: Sunt vel ratione sint.
-            status: FAIL
+            message: Aut debitis et.
+            status: SUCCESS
         required:
             - status
     UserRegisterPayload:
@@ -189,22 +217,22 @@ definitions:
         properties:
             email:
                 type: string
-                example: joany.hoeger@kossmiller.org
+                example: brenda.greenholt@nicolashoppe.net
                 format: email
             firstName:
                 type: string
-                example: Aut aspernatur officiis laudantium voluptatem voluptatum maiores.
+                example: Magnam odio ullam error neque quis sint.
             lastName:
                 type: string
-                example: In quia perferendis commodi facilis in.
+                example: Quae aliquid molestiae doloremque.
             password:
                 type: string
-                example: Est rem laborum.
+                example: Accusantium eius.
         example:
-            email: osvaldo.wiegand@lowe.name
-            firstName: Modi est non cupiditate nobis asperiores facilis.
-            lastName: Est accusamus at veniam.
-            password: Consequuntur mollitia.
+            email: joe_boyle@hermann.org
+            firstName: Commodi nihil.
+            lastName: Rem aut fuga.
+            password: Aliquam tenetur nihil officia voluptate.
         required:
             - firstName
             - email
@@ -215,11 +243,11 @@ definitions:
         properties:
             email:
                 type: string
-                example: lora_moore@oberbrunner.info
+                example: adell.zieme@labadie.org
                 format: email
             status:
                 type: string
-                example: Error dolores est blanditiis et.
+                example: Possimus voluptatem.
         example:
-            email: ramona_howell@donnelly.org
-            status: Voluptas quae aliquid molestiae doloremque.
+            email: brooklyn@volkman.org
+            status: Ut eaque quo iusto enim.

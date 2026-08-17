@@ -37,11 +37,11 @@ func (c *Client) BuildPlaceOrderRequest(ctx context.Context, v any) (*http.Reque
 // placeOrder server.
 func EncodePlaceOrderRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
 	return func(req *http.Request, v any) error {
-		p, ok := v.(map[int32]*order.OrderData)
+		p, ok := v.(*order.CreateOrderPayload)
 		if !ok {
-			return goahttp.ErrInvalidType("order", "placeOrder", "map[int32]*order.OrderData", v)
+			return goahttp.ErrInvalidType("order", "placeOrder", "*order.CreateOrderPayload", v)
 		}
-		body := NewMapInt32OrderDataRequestBody(p)
+		body := NewPlaceOrderRequestBody(p)
 		if err := encoder(req).Encode(&body); err != nil {
 			return goahttp.ErrEncodingError("order", "placeOrder", err)
 		}

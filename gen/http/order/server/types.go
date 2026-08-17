@@ -12,25 +12,49 @@ import (
 	goa "goa.design/goa/v3/pkg"
 )
 
+// PlaceOrderRequestBody is the type of the "order" service "placeOrder"
+// endpoint HTTP request body.
+type PlaceOrderRequestBody struct {
+	Items map[int32]*OrderDataRequestBody `form:"items,omitempty" json:"items,omitempty" xml:"items,omitempty"`
+}
+
 // OrderDataRequestBody is used to define fields on request body types.
 type OrderDataRequestBody struct {
 	Quantity *int64  `form:"quantity,omitempty" json:"quantity,omitempty" xml:"quantity,omitempty"`
 	Size     *string `form:"size,omitempty" json:"size,omitempty" xml:"size,omitempty"`
 }
 
-// NewPlaceOrderMapInt32OrderData builds a order service placeOrder endpoint
+// NewPlaceOrderCreateOrderPayload builds a order service placeOrder endpoint
 // payload.
-func NewPlaceOrderMapInt32OrderData(body map[int32]*OrderDataRequestBody) map[int32]*order.OrderData {
-	v := make(map[int32]*order.OrderData, len(body))
-	for key, val := range body {
+func NewPlaceOrderCreateOrderPayload(body *PlaceOrderRequestBody) *order.CreateOrderPayload {
+	v := &order.CreateOrderPayload{}
+	v.Items = make(map[int32]*order.OrderData, len(body.Items))
+	for key, val := range body.Items {
 		tk := key
 		if val == nil {
-			v[tk] = nil
+			v.Items[tk] = nil
 			continue
 		}
-		v[tk] = unmarshalOrderDataRequestBodyToOrderOrderData(val)
+		v.Items[tk] = unmarshalOrderDataRequestBodyToOrderOrderData(val)
 	}
+
 	return v
+}
+
+// ValidatePlaceOrderRequestBody runs the validations defined on
+// PlaceOrderRequestBody
+func ValidatePlaceOrderRequestBody(body *PlaceOrderRequestBody) (err error) {
+	if body.Items == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("items", "body"))
+	}
+	for _, v := range body.Items {
+		if v != nil {
+			if err2 := ValidateOrderDataRequestBody(v); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	return
 }
 
 // ValidateOrderDataRequestBody runs the validations defined on
@@ -41,6 +65,11 @@ func ValidateOrderDataRequestBody(body *OrderDataRequestBody) (err error) {
 	}
 	if body.Size == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("size", "body"))
+	}
+	if body.Quantity != nil {
+		if *body.Quantity < 1 {
+			err = goa.MergeErrors(err, goa.InvalidRangeError("body.quantity", *body.Quantity, 1, true))
+		}
 	}
 	if body.Size != nil {
 		if !(*body.Size == "S" || *body.Size == "M" || *body.Size == "L") {

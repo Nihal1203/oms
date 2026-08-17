@@ -34,7 +34,7 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 // "placeOrder" of service "order".
 func NewPlaceOrderEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
-		p := req.(map[int32]*OrderData)
+		p := req.(*CreateOrderPayload)
 		return s.PlaceOrder(ctx, p)
 	}
 }

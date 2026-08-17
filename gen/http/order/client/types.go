@@ -12,23 +12,32 @@ import (
 	goa "goa.design/goa/v3/pkg"
 )
 
+// PlaceOrderRequestBody is the type of the "order" service "placeOrder"
+// endpoint HTTP request body.
+type PlaceOrderRequestBody struct {
+	Items map[int32]*OrderDataRequestBody `form:"items" json:"items" xml:"items"`
+}
+
 // OrderDataRequestBody is used to define fields on request body types.
 type OrderDataRequestBody struct {
 	Quantity int64  `form:"quantity" json:"quantity" xml:"quantity"`
 	Size     string `form:"size" json:"size" xml:"size"`
 }
 
-// NewMapInt32OrderDataRequestBody builds the HTTP request body from the
-// payload of the "placeOrder" endpoint of the "order" service.
-func NewMapInt32OrderDataRequestBody(p map[int32]*order.OrderData) map[int32]*OrderDataRequestBody {
-	body := make(map[int32]*OrderDataRequestBody, len(p))
-	for key, val := range p {
-		tk := key
-		if val == nil {
-			body[tk] = nil
-			continue
+// NewPlaceOrderRequestBody builds the HTTP request body from the payload of
+// the "placeOrder" endpoint of the "order" service.
+func NewPlaceOrderRequestBody(p *order.CreateOrderPayload) *PlaceOrderRequestBody {
+	body := &PlaceOrderRequestBody{}
+	if p.Items != nil {
+		body.Items = make(map[int32]*OrderDataRequestBody, len(p.Items))
+		for key, val := range p.Items {
+			tk := key
+			if val == nil {
+				body.Items[tk] = nil
+				continue
+			}
+			body.Items[tk] = marshalOrderOrderDataToOrderDataRequestBody(val)
 		}
-		body[tk] = marshalOrderOrderDataToOrderDataRequestBody(val)
 	}
 	return body
 }
@@ -36,6 +45,9 @@ func NewMapInt32OrderDataRequestBody(p map[int32]*order.OrderData) map[int32]*Or
 // ValidateOrderDataRequestBody runs the validations defined on
 // OrderDataRequestBody
 func ValidateOrderDataRequestBody(body *OrderDataRequestBody) (err error) {
+	if body.Quantity < 1 {
+		err = goa.MergeErrors(err, goa.InvalidRangeError("body.quantity", body.Quantity, 1, true))
+	}
 	if !(body.Size == "S" || body.Size == "M" || body.Size == "L") {
 		err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.size", body.Size, []any{"S", "M", "L"}))
 	}

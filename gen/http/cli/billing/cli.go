@@ -31,8 +31,8 @@ func UsageCommands() []string {
 
 // UsageExamples produces an example of a valid invocation of the CLI tool.
 func UsageExamples() string {
-	return os.Args[0] + " " + "order place-order --body '{\n      \"281845568\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"470938463\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"965068272\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      }\n   }'" + "\n" +
-		os.Args[0] + " " + "user signup --body '{\n      \"email\": \"stan@stracke.info\",\n      \"firstName\": \"Possimus quasi reiciendis dignissimos officia vero est.\",\n      \"lastName\": \"Impedit unde commodi facilis dolores.\",\n      \"password\": \"Ea et.\"\n   }'" + "\n" +
+	return os.Args[0] + " " + "order place-order --body '{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'" + "\n" +
+		os.Args[0] + " " + "user signup --body '{\n      \"email\": \"rhiannon@pagac.info\",\n      \"firstName\": \"Ad eos.\",\n      \"lastName\": \"Tempora ex qui et.\",\n      \"password\": \"Qui amet enim sed deleniti.\"\n   }'" + "\n" +
 		""
 }
 
@@ -198,7 +198,7 @@ func orderPlaceOrderUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "order place-order --body '{\n      \"281845568\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"470938463\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"965068272\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      }\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "order place-order --body '{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'")
 }
 
 // userUsage displays the usage of the user command and its subcommands.
@@ -228,7 +228,7 @@ func userSignupUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user signup --body '{\n      \"email\": \"stan@stracke.info\",\n      \"firstName\": \"Possimus quasi reiciendis dignissimos officia vero est.\",\n      \"lastName\": \"Impedit unde commodi facilis dolores.\",\n      \"password\": \"Ea et.\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user signup --body '{\n      \"email\": \"rhiannon@pagac.info\",\n      \"firstName\": \"Ad eos.\",\n      \"lastName\": \"Tempora ex qui et.\",\n      \"password\": \"Qui amet enim sed deleniti.\"\n   }'")
 }
 
 func userLoginUsage() {
@@ -246,7 +246,7 @@ func userLoginUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user login --body '{\n      \"email\": \"enola@emardnienow.org\",\n      \"password\": \"Quas voluptatibus illo assumenda quasi.\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user login --body '{\n      \"email\": \"dahlia@deckow.biz\",\n      \"password\": \"Autem qui soluta.\"\n   }'")
 }
 
 func userEditProfileUsage() {
@@ -264,5 +264,5 @@ func userEditProfileUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user edit-profile --body '{\n      \"city\": \"pko\",\n      \"line1\": \"o89\",\n      \"line2\": \"wgh\",\n      \"state\": \"eps\",\n      \"zipcode\": \"bih\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user edit-profile --body '{\n      \"city\": \"908\",\n      \"line1\": \"4lm\",\n      \"line2\": \"8wx\",\n      \"state\": \"zbm\",\n      \"zipcode\": \"2hq\"\n   }'")
 }

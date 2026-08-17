@@ -12,27 +12,45 @@ import (
 	"fmt"
 
 	order "github.com/Nihal1203/oms/gen/order"
+	goa "goa.design/goa/v3/pkg"
 )
 
 // BuildPlaceOrderPayload builds the payload for the order placeOrder endpoint
 // from CLI flags.
-func BuildPlaceOrderPayload(orderPlaceOrderBody string) (map[int32]*order.OrderData, error) {
+func BuildPlaceOrderPayload(orderPlaceOrderBody string) (*order.CreateOrderPayload, error) {
 	var err error
-	var body map[int32]*OrderDataRequestBody
+	var body PlaceOrderRequestBody
 	{
 		err = json.Unmarshal([]byte(orderPlaceOrderBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"281845568\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"470938463\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      },\n      \"965068272\": {\n         \"quantity\": 2109880770705258617,\n         \"size\": \"L\"\n      }\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'")
+		}
+		if body.Items == nil {
+			err = goa.MergeErrors(err, goa.MissingFieldError("items", "body"))
+		}
+		for _, v := range body.Items {
+			if v != nil {
+				if err2 := ValidateOrderDataRequestBody(v); err2 != nil {
+					err = goa.MergeErrors(err, err2)
+				}
+			}
+		}
+		if err != nil {
+			return nil, err
 		}
 	}
-	v := make(map[int32]*order.OrderData, len(body))
-	for key, val := range body {
-		tk := key
-		if val == nil {
-			v[tk] = nil
-			continue
+	v := &order.CreateOrderPayload{}
+	if body.Items != nil {
+		v.Items = make(map[int32]*order.OrderData, len(body.Items))
+		for key, val := range body.Items {
+			tk := key
+			if val == nil {
+				v.Items[tk] = nil
+				continue
+			}
+			v.Items[tk] = marshalOrderDataRequestBodyToOrderOrderData(val)
 		}
-		v[tk] = marshalOrderDataRequestBodyToOrderOrderData(val)
 	}
+
 	return v, nil
 }

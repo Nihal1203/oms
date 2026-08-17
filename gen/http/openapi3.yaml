@@ -17,26 +17,18 @@ paths:
                 content:
                     application/json:
                         schema:
-                            type: object
-                            example:
-                                572086661:
-                                    quantity: 2109880770705258617
-                                    size: L
-                                1439884492:
-                                    quantity: 2109880770705258617
-                                    size: L
-                            additionalProperties:
-                                $ref: '#/components/schemas/OrderData'
+                            $ref: '#/components/schemas/CreateOrderPayload'
                         example:
-                            1324466797:
-                                quantity: 2109880770705258617
-                                size: L
-                            1598628193:
-                                quantity: 2109880770705258617
-                                size: L
-                            1864462369:
-                                quantity: 2109880770705258617
-                                size: L
+                            items:
+                                6815119:
+                                    quantity: 6754162512780280509
+                                    size: M
+                                875670933:
+                                    quantity: 6754162512780280509
+                                    size: M
+                                1249115843:
+                                    quantity: 6754162512780280509
+                                    size: M
             responses:
                 "200":
                     description: OK response.
@@ -44,8 +36,8 @@ paths:
                         application/json:
                             schema:
                                 type: string
-                                example: Sint aut exercitationem vitae.
-                            example: Et dolores et aut aut.
+                                example: Est eum autem quia consectetur.
+                            example: Saepe tenetur dolore cum cumque ut dolorem.
     /v1/users/editprofile:
         post:
             tags:
@@ -59,11 +51,11 @@ paths:
                         schema:
                             $ref: '#/components/schemas/UserProfilePayload'
                         example:
-                            city: pko
-                            line1: o89
-                            line2: wgh
-                            state: eps
-                            zipcode: bih
+                            city: "908"
+                            line1: 4lm
+                            line2: 8wx
+                            state: zbm
+                            zipcode: 2hq
             responses:
                 "200":
                     description: OK response.
@@ -72,8 +64,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UserProfileResponse'
                             example:
-                                message: Laborum iste dolores quibusdam explicabo.
-                                status: FAIL
+                                message: Omnis aut possimus repudiandae corporis est sint.
+                                status: SUCCESS
     /v1/users/login:
         post:
             tags:
@@ -87,8 +79,8 @@ paths:
                         schema:
                             $ref: '#/components/schemas/UserLoginPayload'
                         example:
-                            email: enola@emardnienow.org
-                            password: Quas voluptatibus illo assumenda quasi.
+                            email: dahlia@deckow.biz
+                            password: Autem qui soluta.
             responses:
                 "200":
                     description: OK response.
@@ -97,7 +89,7 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UserLoginResponse'
                             example:
-                                session: Ab ducimus fugit et voluptate.
+                                session: Et iusto maiores eum voluptates.
     /v1/users/register:
         post:
             tags:
@@ -111,10 +103,10 @@ paths:
                         schema:
                             $ref: '#/components/schemas/UserRegisterPayload'
                         example:
-                            email: stan@stracke.info
-                            firstName: Possimus quasi reiciendis dignissimos officia vero est.
-                            lastName: Impedit unde commodi facilis dolores.
-                            password: Ea et.
+                            email: rhiannon@pagac.info
+                            firstName: Ad eos.
+                            lastName: Tempora ex qui et.
+                            password: Qui amet enim sed deleniti.
             responses:
                 "200":
                     description: OK response.
@@ -123,28 +115,50 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UserRegisterResponse'
                             example:
-                                email: ernest@sauer.biz
-                                status: Placeat deleniti aut deleniti.
+                                email: allie_labadie@green.name
+                                status: Distinctio commodi voluptas.
 components:
     schemas:
+        CreateOrderPayload:
+            type: object
+            properties:
+                items:
+                    type: object
+                    example:
+                        575249910:
+                            quantity: 5020880725200528008
+                            size: L
+                    additionalProperties:
+                        $ref: '#/components/schemas/OrderData'
+            example:
+                items:
+                    66937393:
+                        quantity: 5020880725200528008
+                        size: L
+                    916620549:
+                        quantity: 5020880725200528008
+                        size: L
+            required:
+                - items
         OrderData:
             type: object
             properties:
                 quantity:
                     type: integer
-                    example: 8751448274652829117
+                    example: 6634820218533614484
                     format: int64
+                    minimum: 1
                 size:
                     type: string
-                    example: L
+                    example: M
                     enum:
                         - S
                         - M
                         - L
             description: This is an order create payload
             example:
-                quantity: 636200328885293580
-                size: M
+                quantity: 4041905477990906524
+                size: S
             required:
                 - quantity
                 - size
@@ -153,14 +167,14 @@ components:
             properties:
                 email:
                     type: string
-                    example: alvera.hayes@quitzonhoppe.name
+                    example: liam@glover.biz
                     format: email
                 password:
                     type: string
-                    example: Hic doloremque optio sint facilis quam distinctio.
+                    example: Perferendis quo omnis aliquid soluta aut.
             example:
-                email: levi@leschbruen.biz
-                password: Quasi adipisci ut facere ut similique.
+                email: dominique@volkman.org
+                password: Quis id nulla.
             required:
                 - email
                 - password
@@ -169,38 +183,38 @@ components:
             properties:
                 session:
                     type: string
-                    example: Architecto consequatur labore hic molestiae.
+                    example: Et ipsa in eligendi.
             example:
-                session: Veritatis beatae enim aut deserunt ipsum.
+                session: Quia eaque inventore laborum.
         UserProfilePayload:
             type: object
             properties:
                 city:
                     type: string
-                    example: vy7
+                    example: yyt
                     maxLength: 50
                 line1:
                     type: string
-                    example: k0r
+                    example: i89
                     maxLength: 250
                 line2:
                     type: string
-                    example: 4lj
+                    example: pal
                     maxLength: 250
                 state:
                     type: string
-                    example: c2w
+                    example: gzk
                     maxLength: 50
                 zipcode:
                     type: string
-                    example: 8yw
+                    example: 78z
                     maxLength: 50
             example:
-                city: 3n3
-                line1: 93g
-                line2: bpg
-                state: 3hi
-                zipcode: pdk
+                city: qvy
+                line1: gk0
+                line2: 84l
+                state: fc2
+                zipcode: h8y
             required:
                 - line1
                 - city
@@ -211,15 +225,15 @@ components:
             properties:
                 message:
                     type: string
-                    example: Cum cumque ut.
+                    example: Inventore itaque.
                 status:
                     type: string
-                    example: FAIL
+                    example: SUCCESS
                     enum:
                         - SUCCESS
                         - FAIL
             example:
-                message: Minus dolor est doloremque et odio.
+                message: Sunt ad laborum reiciendis dolor ea totam.
                 status: SUCCESS
             required:
                 - status
@@ -228,23 +242,23 @@ components:
             properties:
                 email:
                     type: string
-                    example: romaine@emmerichhermiston.net
+                    example: emmalee@gorczany.org
                     format: email
                 firstName:
                     type: string
-                    example: Labore debitis repudiandae ea.
+                    example: Iure aut itaque provident sit.
                 lastName:
                     type: string
-                    example: Deleniti molestiae iure officiis odio ad repellat.
+                    example: Nisi temporibus qui voluptas maxime vitae sequi.
                 password:
                     type: string
-                    example: Id rerum deserunt placeat unde.
+                    example: Est minus unde ipsum dolore sit.
             description: This is a user creation payload
             example:
-                email: sim.kohler@hamill.name
-                firstName: Assumenda dicta.
-                lastName: Sit odio qui enim enim.
-                password: Est sunt molestiae eum rerum.
+                email: wilford@stoltenberg.biz
+                firstName: Inventore id ratione et.
+                lastName: Et optio eaque numquam dolores id.
+                password: Corporis et ut et.
             required:
                 - firstName
                 - email
@@ -254,14 +268,14 @@ components:
             properties:
                 email:
                     type: string
-                    example: amya_harvey@baumbachfadel.com
+                    example: bryon.durgan@bogan.info
                     format: email
                 status:
                     type: string
-                    example: Id in quasi magni ea excepturi.
+                    example: Ut qui atque nostrum.
             example:
-                email: jedediah.nicolas@botsfordmayer.name
-                status: Minima alias sit repellendus.
+                email: jeffery_christiansen@swift.info
+                status: Pariatur est quis eveniet et.
 tags:
     - name: order
       description: This is an order service
