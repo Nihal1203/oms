@@ -13,7 +13,7 @@ var _ = Service("order", func() {
 	Description("This is an order service")
 
 	Method("placeOrder", func() {
-		Security(SessionAuth)
+		// Security(SessionAuth)
 
 		Payload(CreateOrderPayload)
 		Result(String)
@@ -37,6 +37,9 @@ var OrderData = Type("OrderData", func() {
 	Required("quantity", "size")
 })
 
-var CreateOrderPayload = MapOf(Int32, OrderData, func() {
-	MinLength(1)
+var CreateOrderPayload = Type("CreateOrderPayload", func() {
+	Attribute("items", MapOf(Int32, OrderData, func() {
+		MinLength(1)
+	}))
+	Required("items")
 })
