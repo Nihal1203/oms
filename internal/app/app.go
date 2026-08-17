@@ -6,6 +6,7 @@ import (
 
 	"github.com/Nihal1203/oms/internal/authenticate"
 	orderdomain "github.com/Nihal1203/oms/internal/order"
+	ordersqlc "github.com/Nihal1203/oms/internal/order/sqlc"
 	goaordertransport "github.com/Nihal1203/oms/internal/transport/goa/order"
 	users "github.com/Nihal1203/oms/internal/transport/goa/user"
 	"github.com/Nihal1203/oms/internal/user"
@@ -44,7 +45,8 @@ func Run(ctx context.Context) error {
 	guserhttp.Mount(mux, userHandler)
 
 	authenticator := authenticate.NewAuthenticator(redisconn)
-	orderService := orderdomain.NewOrderService()
+	orderRepositry := orderdomain.NewOrderSqlcService(ordersqlc.New(pgconn))
+	orderService := orderdomain.NewOrderService(orderRepositry)
 	orderEndpoint := goaorderservice.NewEndpoints(goaordertransport.New(orderService))
 	orderHandler := goaorderhttp.New(orderEndpoint, mux, goahttp.RequestDecoder, goahttp.ResponseEncoder, nil, nil)
 	orderHandler.Use(authenticator.Middleware)
