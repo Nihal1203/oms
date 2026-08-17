@@ -15,9 +15,9 @@ func New(service order.Service) goaorder.Service {
 	return &Service{orders: service}
 }
 
-func (s *Service) PlaceOrder(ctx context.Context, payload map[int32]*goaorder.OrderData) (string, error) {
-	orders := make(map[int32]order.OrderData, len(payload))
-	for id, item := range payload {
+func (s *Service) PlaceOrder(ctx context.Context, payload *goaorder.CreateOrderPayload) (string, error) {
+	orders := make(map[int32]order.OrderData, len(payload.Items))
+	for id, item := range payload.Items {
 		orders[id] = order.OrderData{Quantity: item.Quantity, Size: item.Size}
 	}
 	return s.orders.PlaceOrder(ctx, orders)
