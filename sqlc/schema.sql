@@ -12,6 +12,7 @@ CREATE TABLE orders(
   userid BIGINT NOT NULL,
   orderdetails JSONB,
   status VARCHAR(50) NOT NULL,
+  amount BIGINT NOT NULL,
 
   CONSTRAINT fk_order_user
   FOREIGN KEY (userid)
@@ -31,4 +32,11 @@ CREATE TABLE address (
     FOREIGN KEY (userid)
     REFERENCES users(id)
 );  
-        
+
+
+
+CREATE TABLE items(
+id BIGSERIAL PRIMARY KEY,  
+name VARCHAR(240) NOT NULL, 
+price BIGINT NOT NULL
+); 
