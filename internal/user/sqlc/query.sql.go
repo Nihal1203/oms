@@ -11,9 +11,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const createUser = `-- name: CreateUser :exec
+const createUser = `-- name: CreateUser :one
 INSERT INTO users(firstname, lastname, email, password)
 VALUES ($1, $2, $3, $4)
+RETURNING id
 `
 
 type CreateUserParams struct {
@@ -23,14 +24,16 @@ type CreateUserParams struct {
 	Password  pgtype.Text
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) error {
-	_, err := q.db.Exec(ctx, createUser,
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (int64, error) {
+	row := q.db.QueryRow(ctx, createUser,
 		arg.Firstname,
 		arg.Lastname,
 		arg.Email,
 		arg.Password,
 	)
-	return err
+	var id int64
+	err := row.Scan(&id)
+	return id, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
