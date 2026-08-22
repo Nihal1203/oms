@@ -16,3 +16,11 @@ sql:
         package: "ordersqlc"
         out: "../internal/order/sqlc"
         sql_package: "pgx/v5"
+  - engine: "postgresql"
+    queries: "../internal/email/sqlc/query.sql"
+    schema: "schema.sql"
+    gen:
+      go:
+        package: "emailsqlc"
+        out: "../internal/email/sqlc"
+        sql_package: "pgx/v5"
