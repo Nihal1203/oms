@@ -18,6 +18,19 @@ type Address struct {
 	Userid  int64
 }
 
+type EmailTemplate struct {
+	ID          int64
+	TemplateKey string
+	Version     int32
+	Subject     string
+	BodyHtml    string
+	BodyText    pgtype.Text
+	Variables   []byte
+	Status      string
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+}
+
 type Item struct {
 	ID    int64
 	Name  string
