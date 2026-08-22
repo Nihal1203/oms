@@ -5,16 +5,18 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/Nihal1203/oms/internal/eventing/events"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type UserService struct {
 	s SqlcRepsitory
 	r RedisRepository
+	e EventPublisher
 }
 
-func NewUserService(sqlcService SqlcRepsitory, redisService RedisRepository) Service {
-	return &UserService{s: sqlcService, r: redisService}
+func NewUserService(sqlcService SqlcRepsitory, redisService RedisRepository, eventPublisher EventPublisher) Service {
+	return &UserService{s: sqlcService, r: redisService, e: eventPublisher}
 }
 
 func (u *UserService) Signup(ctx context.Context, user User) error {
@@ -39,8 +41,19 @@ func (u *UserService) Signup(ctx context.Context, user User) error {
 		Email:     user.Email,
 	}
 
-	if err := u.s.CreateUser(ctx, newUser); err != nil {
+	userID, err := u.s.CreateUser(ctx, newUser)
+	if err != nil {
 		return err
+	}
+
+	if u.e != nil {
+		if err := u.e.Publish(ctx, events.EmailRequested{
+			TemplateKey: "welcome_email",
+			UserID:      userID,
+			Email:       user.Email,
+		}); err != nil {
+			return fmt.Errorf("publish welcome email event: %w", err)
+		}
 	}
 
 	return nil

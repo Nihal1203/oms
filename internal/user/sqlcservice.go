@@ -19,7 +19,7 @@ func NewUserSqlcService(queries *usersqlc.Queries) SqlcRepsitory {
 
 }
 
-func (u *UserSqlcService) CreateUser(ctx context.Context, user NewUser) error {
+func (u *UserSqlcService) CreateUser(ctx context.Context, user NewUser) (int64, error) {
 	return u.queries.CreateUser(ctx, usersqlc.CreateUserParams{
 		Firstname: text(user.FirstName),
 		Lastname:  optionalText(user.LastName),

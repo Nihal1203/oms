@@ -8,8 +8,12 @@ type Service interface {
 }
 
 type SqlcRepsitory interface {
-	CreateUser(ctx context.Context, user NewUser) error
+	CreateUser(ctx context.Context, user NewUser) (int64, error)
 	FindByEmail(ctx context.Context, email string) (*User, error)
+}
+
+type EventPublisher interface {
+	Publish(ctx context.Context, event any) error
 }
 
 type RedisRepository interface {
