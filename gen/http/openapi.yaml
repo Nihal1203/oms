@@ -12,6 +12,163 @@ produces:
     - application/xml
     - application/gob
 paths:
+    /v1/email-templates:
+        post:
+            tags:
+                - email
+            summary: create email
+            operationId: email#create
+            parameters:
+                - name: CreateRequestBody
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/CreateEmailTemplatePayload'
+                    required:
+                        - templateKey
+                        - subject
+                        - bodyHtml
+            responses:
+                "201":
+                    description: Created response.
+                    schema:
+                        $ref: '#/definitions/Emailtemplate'
+            schemes:
+                - http
+    /v1/email-templates/{templateKey}:
+        get:
+            tags:
+                - email
+            summary: get email
+            operationId: email#get
+            parameters:
+                - name: templateKey
+                  in: path
+                  required: true
+                  type: string
+                  maxLength: 150
+                  pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/Emailtemplate'
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/EmailGetNotFoundResponseBody'
+            schemes:
+                - http
+        put:
+            tags:
+                - email
+            summary: update email
+            operationId: email#update
+            parameters:
+                - name: templateKey
+                  in: path
+                  required: true
+                  type: string
+                  maxLength: 150
+                  pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+                - name: UpdateRequestBody
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/UpdateEmailTemplatePayload'
+                    required:
+                        - subject
+                        - bodyHtml
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/Emailtemplate'
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/EmailUpdateNotFoundResponseBody'
+            schemes:
+                - http
+        delete:
+            tags:
+                - email
+            summary: delete email
+            operationId: email#delete
+            parameters:
+                - name: templateKey
+                  in: path
+                  required: true
+                  type: string
+                  maxLength: 150
+                  pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+            responses:
+                "204":
+                    description: No Content response.
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/EmailDeleteNotFoundResponseBody'
+            schemes:
+                - http
+    /v1/email-templates/{templateKey}/preview:
+        post:
+            tags:
+                - email
+            summary: preview email
+            operationId: email#preview
+            parameters:
+                - name: templateKey
+                  in: path
+                  required: true
+                  type: string
+                  maxLength: 150
+                  pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+                - name: PreviewRequestBody
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/PreviewEmailTemplatePayload'
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/Emailpreview'
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/EmailPreviewNotFoundResponseBody'
+            schemes:
+                - http
+    /v1/email-templates/{templateKey}/publish/{version}:
+        post:
+            tags:
+                - email
+            summary: publish email
+            operationId: email#publish
+            parameters:
+                - name: templateKey
+                  in: path
+                  required: true
+                  type: string
+                  maxLength: 150
+                  pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+                - name: version
+                  in: path
+                  required: true
+                  type: integer
+                  minimum: 1
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/Emailtemplate'
+                "404":
+                    description: Not Found response.
+                    schema:
+                        $ref: '#/definitions/EmailPublishNotFoundResponseBody'
+            schemes:
+                - http
     /v1/order/placeorder:
         post:
             tags:
@@ -105,6 +262,49 @@ paths:
             schemes:
                 - http
 definitions:
+    CreateEmailTemplatePayload:
+        title: CreateEmailTemplatePayload
+        type: object
+        properties:
+            bodyHtml:
+                type: string
+                example: "4"
+                minLength: 1
+            bodyText:
+                type: string
+                example: Enim enim occaecati hic.
+            subject:
+                type: string
+                example: "2"
+                minLength: 1
+            templateKey:
+                type: string
+                example: pwd
+                pattern: ^[a-z0-9]+(?:[_-][a-z0-9]+)*$
+                maxLength: 150
+            variables:
+                type: array
+                items:
+                    type: string
+                    example: Voluptatem amet quis non saepe possimus.
+                example:
+                    - Voluptatem officiis perferendis facilis.
+                    - Quis sit.
+                    - Consequatur cum cum maiores.
+                    - Sequi enim fuga quia.
+        example:
+            bodyHtml: ymr
+            bodyText: Repellendus cum omnis sed et cumque.
+            subject: ap
+            templateKey: hrg
+            variables:
+                - Et ut et minus fuga.
+                - Voluptate corporis omnis libero.
+                - Itaque et est sunt molestiae eum rerum.
+        required:
+            - templateKey
+            - subject
+            - bodyHtml
     CreateOrderPayload:
         title: CreateOrderPayload
         type: object
@@ -112,40 +312,387 @@ definitions:
             items:
                 type: object
                 example:
-                    668117381:
-                        quantity: 6754162512780280509
+                    287992684:
+                        quantity: 4235511847433681863
                         size: M
-                    901896233:
-                        quantity: 6754162512780280509
-                        size: M
-                    1917254518:
-                        quantity: 6754162512780280509
+                    1703972743:
+                        quantity: 4235511847433681863
                         size: M
                 additionalProperties: true
         example:
             items:
-                1077861251:
-                    quantity: 6754162512780280509
-                    size: M
-                1640484382:
-                    quantity: 6754162512780280509
+                1897560464:
+                    quantity: 4235511847433681863
                     size: M
         required:
             - items
+    EmailDeleteNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: delete_not_found_response_body result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    EmailGetNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: get_not_found_response_body result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    EmailPreviewNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: preview_not_found_response_body result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    EmailPublishNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: publish_not_found_response_body result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    EmailUpdateNotFoundResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: update_not_found_response_body result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    Emailpreview:
+        title: 'Mediatype identifier: emailpreview; view=default'
+        type: object
+        properties:
+            bodyHtml:
+                type: string
+                example: Reprehenderit et eos maiores.
+            bodyText:
+                type: string
+                example: Pariatur est quis eveniet et.
+            subject:
+                type: string
+                example: Tempora ad neque eaque mollitia magni consequuntur.
+        description: PreviewResponseBody result type (default view)
+        example:
+            bodyHtml: Eaque labore necessitatibus.
+            bodyText: Alias sit.
+            subject: Omnis vero accusantium cupiditate repellendus illum voluptatem.
+        required:
+            - subject
+            - bodyHtml
+    Emailtemplate:
+        title: 'Mediatype identifier: emailtemplate; view=default'
+        type: object
+        properties:
+            bodyHtml:
+                type: string
+                example: Sed cum mollitia illo repellendus maxime velit.
+            bodyText:
+                type: string
+                example: Facilis molestiae id animi officiis accusantium.
+            createdAt:
+                type: string
+                example: Voluptas quis aut qui rerum cupiditate.
+            id:
+                type: integer
+                example: 2735522574343631563
+                format: int64
+            status:
+                type: string
+                example: Deleniti molestiae iure officiis odio ad repellat.
+            subject:
+                type: string
+                example: Vitae amet totam et.
+            templateKey:
+                type: string
+                example: Ducimus laudantium.
+            updatedAt:
+                type: string
+                example: Rerum vel voluptas.
+            variables:
+                type: array
+                items:
+                    type: string
+                    example: Iure aut itaque provident sit.
+                example:
+                    - Temporibus qui voluptas.
+                    - Vitae sequi eum tenetur.
+                    - Minima reprehenderit.
+                    - Labore debitis repudiandae ea.
+            version:
+                type: integer
+                example: 327777438
+                format: int32
+        description: CreateResponseBody result type (default view)
+        example:
+            bodyHtml: Rem illo.
+            bodyText: Fuga omnis sequi.
+            createdAt: Et quod et optio eaque.
+            id: 2171708967282355718
+            status: Unde ipsum dolore sit quis inventore id.
+            subject: Amet eos quis qui.
+            templateKey: Sed exercitationem quis velit sed.
+            updatedAt: Dolores id rerum deserunt.
+            variables:
+                - Similique officia possimus.
+                - Doloribus dolores.
+                - Maiores exercitationem est.
+            version: 1467670016
+        required:
+            - id
+            - templateKey
+            - version
+            - subject
+            - bodyHtml
+            - status
+            - createdAt
+            - updatedAt
+    PreviewEmailTemplatePayload:
+        title: PreviewEmailTemplatePayload
+        type: object
+        properties:
+            variables:
+                type: object
+                example:
+                    Explicabo ut architecto.: Aliquid voluptas ad dignissimos est.
+                additionalProperties:
+                    type: string
+                    example: Laboriosam totam atque repellendus qui quia.
+        example:
+            variables:
+                Voluptas error itaque consequatur dignissimos recusandae voluptatem.: Dolorem eos iusto.
+    UpdateEmailTemplatePayload:
+        title: UpdateEmailTemplatePayload
+        type: object
+        properties:
+            bodyHtml:
+                type: string
+                example: 5c2
+                minLength: 1
+            bodyText:
+                type: string
+                example: Esse provident.
+            subject:
+                type: string
+                example: f0p
+                minLength: 1
+            variables:
+                type: array
+                items:
+                    type: string
+                    example: Ab nam explicabo reiciendis eum consequatur.
+                example:
+                    - Tenetur minima veritatis.
+                    - Et dicta optio dolores.
+                    - Officia sint voluptate ut.
+        example:
+            bodyHtml: kvi
+            bodyText: Maiores placeat quidem.
+            subject: dt
+            variables:
+                - Vel natus id in.
+                - Magni ea excepturi earum voluptate architecto qui.
+                - Neque voluptate sit placeat ab inventore rerum.
+                - Omnis voluptatem.
+        required:
+            - subject
+            - bodyHtml
     UserLoginPayload:
         title: UserLoginPayload
         type: object
         properties:
             email:
                 type: string
-                example: lenore@dickinsonprohaska.com
+                example: maymie@langworth.biz
                 format: email
             password:
                 type: string
-                example: Sint qui totam sunt molestias.
+                example: Rerum voluptatum qui nisi sit fugit.
         example:
-            email: willy@bartellwitting.org
-            password: Omnis minus temporibus.
+            email: myles@wilderman.biz
+            password: Voluptatum sapiente laudantium aut tempore.
         required:
             - email
             - password
@@ -155,39 +702,39 @@ definitions:
         properties:
             session:
                 type: string
-                example: In assumenda tenetur distinctio.
+                example: Molestiae illum.
         example:
-            session: Exercitationem vel.
+            session: Enim repellendus quia accusantium quo ut omnis.
     UserProfilePayload:
         title: UserProfilePayload
         type: object
         properties:
             city:
                 type: string
-                example: qmr
+                example: nz1
                 maxLength: 50
             line1:
                 type: string
-                example: nud
+                example: eha
                 maxLength: 250
             line2:
                 type: string
-                example: kpu
+                example: tyv
                 maxLength: 250
             state:
                 type: string
-                example: ncb
+                example: 6pv
                 maxLength: 50
             zipcode:
                 type: string
-                example: 0nt
+                example: pne
                 maxLength: 50
         example:
-            city: s53
-            line1: 05h
-            line2: ifx
-            state: 4mk
-            zipcode: lnr
+            city: wil
+            line1: o5d
+            line2: 1cy
+            state: e4v
+            zipcode: baw
         required:
             - line1
             - city
@@ -199,16 +746,16 @@ definitions:
         properties:
             message:
                 type: string
-                example: Blanditiis ut maxime.
+                example: Debitis rerum vitae minus incidunt.
             status:
                 type: string
-                example: FAIL
+                example: SUCCESS
                 enum:
                     - SUCCESS
                     - FAIL
         example:
-            message: Aut debitis et.
-            status: SUCCESS
+            message: Est deserunt qui tempora alias et.
+            status: FAIL
         required:
             - status
     UserRegisterPayload:
@@ -217,22 +764,22 @@ definitions:
         properties:
             email:
                 type: string
-                example: brenda.greenholt@nicolashoppe.net
+                example: bailey_kuhic@tillman.org
                 format: email
             firstName:
                 type: string
-                example: Magnam odio ullam error neque quis sint.
+                example: Suscipit sunt ad laborum reiciendis dolor ea.
             lastName:
                 type: string
-                example: Quae aliquid molestiae doloremque.
+                example: Dicta est eum autem quia consectetur magni.
             password:
                 type: string
-                example: Accusantium eius.
+                example: Dolor recusandae quis tempora et esse.
         example:
-            email: joe_boyle@hermann.org
-            firstName: Commodi nihil.
-            lastName: Rem aut fuga.
-            password: Aliquam tenetur nihil officia voluptate.
+            email: fiona_gerlach@haley.net
+            firstName: Quo ut velit.
+            lastName: Ut magnam aspernatur perferendis doloremque et voluptatem.
+            password: Aut ut veniam illum eum ducimus.
         required:
             - firstName
             - email
@@ -243,11 +790,11 @@ definitions:
         properties:
             email:
                 type: string
-                example: adell.zieme@labadie.org
+                example: gerson@upton.name
                 format: email
             status:
                 type: string
-                example: Possimus voluptatem.
+                example: Ut libero saepe occaecati temporibus.
         example:
-            email: brooklyn@volkman.org
-            status: Ut eaque quo iusto enim.
+            email: nils@will.com
+            status: Inventore itaque.

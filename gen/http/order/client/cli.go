@@ -23,7 +23,7 @@ func BuildPlaceOrderPayload(orderPlaceOrderBody string) (*order.CreateOrderPaylo
 	{
 		err = json.Unmarshal([]byte(orderPlaceOrderBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"items\": {\n         \"111086542\": {\n            \"quantity\": 4235511847433681863,\n            \"size\": \"M\"\n         }\n      }\n   }'")
 		}
 		if body.Items == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("items", "body"))

@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 
+	emailc "github.com/Nihal1203/oms/gen/http/email/client"
 	orderc "github.com/Nihal1203/oms/gen/http/order/client"
 	userc "github.com/Nihal1203/oms/gen/http/user/client"
 	goahttp "goa.design/goa/v3/http"
@@ -24,6 +25,7 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
+		"email (create|get|update|delete|publish|preview)",
 		"order place-order",
 		"user (signup|login|edit-profile)",
 	}
@@ -31,8 +33,9 @@ func UsageCommands() []string {
 
 // UsageExamples produces an example of a valid invocation of the CLI tool.
 func UsageExamples() string {
-	return os.Args[0] + " " + "order place-order --body '{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'" + "\n" +
-		os.Args[0] + " " + "user signup --body '{\n      \"email\": \"rhiannon@pagac.info\",\n      \"firstName\": \"Ad eos.\",\n      \"lastName\": \"Tempora ex qui et.\",\n      \"password\": \"Qui amet enim sed deleniti.\"\n   }'" + "\n" +
+	return os.Args[0] + " " + "email create --body '{\n      \"bodyHtml\": \"8e6\",\n      \"bodyText\": \"Soluta dolor temporibus consequatur pariatur esse.\",\n      \"subject\": \"oej\",\n      \"templateKey\": \"k96\",\n      \"variables\": [\n         \"Quas voluptatibus illo assumenda quasi.\",\n         \"Ab ducimus fugit et voluptate.\",\n         \"Quo possimus omnis aut.\",\n         \"Repudiandae corporis est sint.\"\n      ]\n   }'" + "\n" +
+		os.Args[0] + " " + "order place-order --body '{\n      \"items\": {\n         \"111086542\": {\n            \"quantity\": 4235511847433681863,\n            \"size\": \"M\"\n         }\n      }\n   }'" + "\n" +
+		os.Args[0] + " " + "user signup --body '{\n      \"email\": \"estevan@stehrwalter.net\",\n      \"firstName\": \"Veniam rem aut.\",\n      \"lastName\": \"Et consequatur qui qui expedita est rem.\",\n      \"password\": \"Distinctio commodi.\"\n   }'" + "\n" +
 		""
 }
 
@@ -46,6 +49,29 @@ func ParseEndpoint(
 	restore bool,
 ) (goa.Endpoint, any, error) {
 	var (
+		emailFlags = flag.NewFlagSet("email", flag.ContinueOnError)
+
+		emailCreateFlags    = flag.NewFlagSet("create", flag.ExitOnError)
+		emailCreateBodyFlag = emailCreateFlags.String("body", "REQUIRED", "")
+
+		emailGetFlags           = flag.NewFlagSet("get", flag.ExitOnError)
+		emailGetTemplateKeyFlag = emailGetFlags.String("template-key", "REQUIRED", "")
+
+		emailUpdateFlags           = flag.NewFlagSet("update", flag.ExitOnError)
+		emailUpdateBodyFlag        = emailUpdateFlags.String("body", "REQUIRED", "")
+		emailUpdateTemplateKeyFlag = emailUpdateFlags.String("template-key", "REQUIRED", "")
+
+		emailDeleteFlags           = flag.NewFlagSet("delete", flag.ExitOnError)
+		emailDeleteTemplateKeyFlag = emailDeleteFlags.String("template-key", "REQUIRED", "")
+
+		emailPublishFlags           = flag.NewFlagSet("publish", flag.ExitOnError)
+		emailPublishTemplateKeyFlag = emailPublishFlags.String("template-key", "REQUIRED", "")
+		emailPublishVersionFlag     = emailPublishFlags.String("version", "REQUIRED", "")
+
+		emailPreviewFlags           = flag.NewFlagSet("preview", flag.ExitOnError)
+		emailPreviewBodyFlag        = emailPreviewFlags.String("body", "REQUIRED", "")
+		emailPreviewTemplateKeyFlag = emailPreviewFlags.String("template-key", "REQUIRED", "")
+
 		orderFlags = flag.NewFlagSet("order", flag.ContinueOnError)
 
 		orderPlaceOrderFlags    = flag.NewFlagSet("place-order", flag.ExitOnError)
@@ -62,6 +88,14 @@ func ParseEndpoint(
 		userEditProfileFlags    = flag.NewFlagSet("edit-profile", flag.ExitOnError)
 		userEditProfileBodyFlag = userEditProfileFlags.String("body", "REQUIRED", "")
 	)
+	emailFlags.Usage = emailUsage
+	emailCreateFlags.Usage = emailCreateUsage
+	emailGetFlags.Usage = emailGetUsage
+	emailUpdateFlags.Usage = emailUpdateUsage
+	emailDeleteFlags.Usage = emailDeleteUsage
+	emailPublishFlags.Usage = emailPublishUsage
+	emailPreviewFlags.Usage = emailPreviewUsage
+
 	orderFlags.Usage = orderUsage
 	orderPlaceOrderFlags.Usage = orderPlaceOrderUsage
 
@@ -85,6 +119,8 @@ func ParseEndpoint(
 	{
 		svcn = flag.Arg(0)
 		switch svcn {
+		case "email":
+			svcf = emailFlags
 		case "order":
 			svcf = orderFlags
 		case "user":
@@ -104,6 +140,28 @@ func ParseEndpoint(
 	{
 		epn = svcf.Arg(0)
 		switch svcn {
+		case "email":
+			switch epn {
+			case "create":
+				epf = emailCreateFlags
+
+			case "get":
+				epf = emailGetFlags
+
+			case "update":
+				epf = emailUpdateFlags
+
+			case "delete":
+				epf = emailDeleteFlags
+
+			case "publish":
+				epf = emailPublishFlags
+
+			case "preview":
+				epf = emailPreviewFlags
+
+			}
+
 		case "order":
 			switch epn {
 			case "place-order":
@@ -144,6 +202,28 @@ func ParseEndpoint(
 	)
 	{
 		switch svcn {
+		case "email":
+			c := emailc.NewClient(scheme, host, doer, enc, dec, restore)
+			switch epn {
+			case "create":
+				endpoint = c.Create()
+				data, err = emailc.BuildCreatePayload(*emailCreateBodyFlag)
+			case "get":
+				endpoint = c.Get()
+				data, err = emailc.BuildGetPayload(*emailGetTemplateKeyFlag)
+			case "update":
+				endpoint = c.Update()
+				data, err = emailc.BuildUpdatePayload(*emailUpdateBodyFlag, *emailUpdateTemplateKeyFlag)
+			case "delete":
+				endpoint = c.Delete()
+				data, err = emailc.BuildDeletePayload(*emailDeleteTemplateKeyFlag)
+			case "publish":
+				endpoint = c.Publish()
+				data, err = emailc.BuildPublishPayload(*emailPublishTemplateKeyFlag, *emailPublishVersionFlag)
+			case "preview":
+				endpoint = c.Preview()
+				data, err = emailc.BuildPreviewPayload(*emailPreviewBodyFlag, *emailPreviewTemplateKeyFlag)
+			}
 		case "order":
 			c := orderc.NewClient(scheme, host, doer, enc, dec, restore)
 			switch epn {
@@ -173,6 +253,135 @@ func ParseEndpoint(
 	return endpoint, data, nil
 }
 
+// emailUsage displays the usage of the email command and its subcommands.
+func emailUsage() {
+	fmt.Fprintln(os.Stderr, `Email template management service`)
+	fmt.Fprintf(os.Stderr, "Usage:\n    %s [globalflags] email COMMAND [flags]\n\n", os.Args[0])
+	fmt.Fprintln(os.Stderr, "COMMAND:")
+	fmt.Fprintln(os.Stderr, `    create: Create implements create.`)
+	fmt.Fprintln(os.Stderr, `    get: Get implements get.`)
+	fmt.Fprintln(os.Stderr, `    update: Update implements update.`)
+	fmt.Fprintln(os.Stderr, `    delete: Delete implements delete.`)
+	fmt.Fprintln(os.Stderr, `    publish: Publish implements publish.`)
+	fmt.Fprintln(os.Stderr, `    preview: Preview implements preview.`)
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Additional help:")
+	fmt.Fprintf(os.Stderr, "    %s email COMMAND --help\n", os.Args[0])
+}
+func emailCreateUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email create", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Create implements create.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email create --body '{\n      \"bodyHtml\": \"8e6\",\n      \"bodyText\": \"Soluta dolor temporibus consequatur pariatur esse.\",\n      \"subject\": \"oej\",\n      \"templateKey\": \"k96\",\n      \"variables\": [\n         \"Quas voluptatibus illo assumenda quasi.\",\n         \"Ab ducimus fugit et voluptate.\",\n         \"Quo possimus omnis aut.\",\n         \"Repudiandae corporis est sint.\"\n      ]\n   }'")
+}
+
+func emailGetUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email get", os.Args[0])
+	fmt.Fprint(os.Stderr, " -template-key STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Get implements get.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -template-key STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email get --template-key \"dwd\"")
+}
+
+func emailUpdateUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email update", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -template-key STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Update implements update.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -template-key STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email update --body '{\n      \"bodyHtml\": \"uw\",\n      \"bodyText\": \"Aut laboriosam quia est error dolores.\",\n      \"subject\": \"2e\",\n      \"variables\": [\n         \"Et voluptas aut mollitia eligendi omnis et.\",\n         \"Eum sint tenetur pariatur necessitatibus.\",\n         \"Qui quasi aut fuga voluptas repellat.\",\n         \"Ea voluptate ea.\"\n      ]\n   }' --template-key \"b4v\"")
+}
+
+func emailDeleteUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email delete", os.Args[0])
+	fmt.Fprint(os.Stderr, " -template-key STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Delete implements delete.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -template-key STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email delete --template-key \"vki\"")
+}
+
+func emailPublishUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email publish", os.Args[0])
+	fmt.Fprint(os.Stderr, " -template-key STRING")
+	fmt.Fprint(os.Stderr, " -version INT32")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Publish implements publish.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -template-key STRING: `)
+	fmt.Fprintln(os.Stderr, `    -version INT32: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email publish --template-key \"am6\" --version 1820980404")
+}
+
+func emailPreviewUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] email preview", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -template-key STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Preview implements preview.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -template-key STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "email preview --body '{\n      \"variables\": {\n         \"In quia perferendis commodi facilis in.\": \"Qui rerum doloribus praesentium officiis quo sed.\",\n         \"Quae aliquid molestiae doloremque.\": \"Aut aspernatur officiis laudantium voluptatem voluptatum maiores.\"\n      }\n   }' --template-key \"8wl\"")
+}
+
 // orderUsage displays the usage of the order command and its subcommands.
 func orderUsage() {
 	fmt.Fprintln(os.Stderr, `This is an order service`)
@@ -198,7 +407,7 @@ func orderPlaceOrderUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "order place-order --body '{\n      \"items\": {\n         \"1249115843\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"6815119\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         },\n         \"875670933\": {\n            \"quantity\": 6754162512780280509,\n            \"size\": \"M\"\n         }\n      }\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "order place-order --body '{\n      \"items\": {\n         \"111086542\": {\n            \"quantity\": 4235511847433681863,\n            \"size\": \"M\"\n         }\n      }\n   }'")
 }
 
 // userUsage displays the usage of the user command and its subcommands.
@@ -228,7 +437,7 @@ func userSignupUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user signup --body '{\n      \"email\": \"rhiannon@pagac.info\",\n      \"firstName\": \"Ad eos.\",\n      \"lastName\": \"Tempora ex qui et.\",\n      \"password\": \"Qui amet enim sed deleniti.\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user signup --body '{\n      \"email\": \"estevan@stehrwalter.net\",\n      \"firstName\": \"Veniam rem aut.\",\n      \"lastName\": \"Et consequatur qui qui expedita est rem.\",\n      \"password\": \"Distinctio commodi.\"\n   }'")
 }
 
 func userLoginUsage() {
@@ -246,7 +455,7 @@ func userLoginUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user login --body '{\n      \"email\": \"dahlia@deckow.biz\",\n      \"password\": \"Autem qui soluta.\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user login --body '{\n      \"email\": \"willy@bartellwitting.org\",\n      \"password\": \"Omnis minus temporibus.\"\n   }'")
 }
 
 func userEditProfileUsage() {
@@ -264,5 +473,5 @@ func userEditProfileUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user edit-profile --body '{\n      \"city\": \"908\",\n      \"line1\": \"4lm\",\n      \"line2\": \"8wx\",\n      \"state\": \"zbm\",\n      \"zipcode\": \"2hq\"\n   }'")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "user edit-profile --body '{\n      \"city\": \"uuq\",\n      \"line1\": \"60n\",\n      \"line2\": \"d9k\",\n      \"state\": \"rmn\",\n      \"zipcode\": \"by0\"\n   }'")
 }
