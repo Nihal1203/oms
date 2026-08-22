@@ -1,9 +1,0 @@
-./builder.go
-./doc.go
-./example.go
-./files.go
-./openapi.go
-./parameters.go
-./ref.go
-./response.go
-./types.go
